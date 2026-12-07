@@ -68,7 +68,7 @@
             </ComboBox>
             <!-- dostępność produktu -->
             <CheckBox x:Name="CheckBoxDostepnoscProduktu" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2" Margin="0 10" 
-                      Content="Produkt dostępny" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      Content="Produkt niedostępny" HorizontalAlignment="Center" VerticalAlignment="Center" Checked="CheckBoxDostepnoscProduktu_Checked"/>
             <Button x:Name="PrzyciskDodaj" Grid.Row="5" Grid.Column="0" Margin="0 10"
                     Grid.ColumnSpan="2">
                 <StackPanel Orientation="Horizontal">

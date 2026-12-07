@@ -40,6 +40,7 @@ namespace katalogOkienkowy
             //przeniesione do AktualizujStatystyki() żeby można było z niej korzystać w
             //innych metodach klasy MainWindow
             AktualizujStatystyki();
+            PrzyciskDodaj.IsEnabled = false; // Wyłącza przycisk "Dodaj produkt" na początku, dopóki nie zostaną wprowadzone poprawne dane
         }
         private void AktualizujStatystyki()
         {
@@ -121,14 +122,44 @@ namespace katalogOkienkowy
                 bool poprawneDane = true;
                 if (pole.Text == "") poprawneDane = false;
                 if (double.TryParse(pole.Text, out double wynik))
+                {
                     if (wynik < 0) poprawneDane = false;
+                }
+                else
+                {
+                    poprawneDane = false;
+                    pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+                    PrzyciskDodaj.IsEnabled = poprawneDane;
+                }
 
-                    else
-                        poprawneDane = false;
-                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
-                PrzyciskDodaj.IsEnabled = poprawneDane;
-
+                if (TextBoxNazwaProduktu.Background == Brushes.White &&
+                    TextBoxCenaProduktu.Background == Brushes.White &&
+                    TextBoxIloscProduktu.Background == Brushes.White)
+                {
+                    PrzyciskDodaj.IsEnabled = true;
+                }
+                else
+                {
+                    PrzyciskDodaj.IsEnabled = false;
+                }
             }
-        } 
+        }
+
+        public void GenerujPodglad()
+        {
+            string podgladProduktu = string.Empty;
+            podgladProduktu += $"Nazwa: {TextBoxNazwaProduktu.Text}, /n";
+            podgladProduktu += $"Cena: {TextBoxCenaProduktu.Text}, /n";
+            podgladProduktu += $"Ilość: {TextBoxIloscProduktu.Text} /n";
+            podgladProduktu += $"Kategoria: {(ComboBoxKategoriaProduktu.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Brak kategorii"}, /n";
+            podgladProduktu += $"Dostępność: {(CheckBoxDostepnoscProduktu.IsChecked == true ? "Dostępny" : "Niedostępny")}, /n";
+            EtykietaPodglad.Text = podgladProduktu;
+            // cos tu niue dziala pzdr
+        }
+
+        private void CheckBoxDostepnoscProduktu_Checked(object sender, RoutedEventArgs e)
+        {
+
+        }
     }
 }
