@@ -106,60 +106,83 @@ namespace katalogOkienkowy
             if (ComboBoxKategoriaProduktu.SelectedItem is ComboBoxItem wybranaPozycja)
             {
                 string wybranaKategoria = wybranaPozycja.Content.ToString() ?? "Bez kategorii";
-                EtykietaPodglad.Text = $"Wybrano kategorię: {wybranaKategoria}";
+                GenerujPodglad();
             }
         }
 
 
-
+        private void ZmianaDostepnosci(object sender, RoutedEventArgs e)
+        {
+            if (CheckBoxDostepnoscProduktu.IsChecked == true)
+            {
+                CheckBoxDostepnoscProduktu.Content = "Produkt dostępny";
+            }
+            else
+            {
+                CheckBoxDostepnoscProduktu.Content = "Produkt niedostępny";
+            }
+            GenerujPodglad();
+        }
 
         private void ZmianaTekstu(object sender, TextChangedEventArgs e)
         {
-            //sprawdź, które pole wywołało zdarzenie
+            //najpierw identyfikujemy ktore z trzech pól wysłało zdarzenie TextChanged
             TextBox pole = (TextBox)sender;
+
+            if (pole == TextBoxNazwaProduktu)
+            {
+                //sprawdzamy czy pole nie jest puste
+                bool poprawneDane = !string.IsNullOrWhiteSpace(pole.Text);
+                //zmień kolor pola w zależności od poprawności danych
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
+
+            }
+
             if (pole == TextBoxCenaProduktu || pole == TextBoxIloscProduktu)
             {
+                //sprawdzamy poprawność liczbową wprowadzonych danych
                 bool poprawneDane = true;
-                if (pole.Text == "") poprawneDane = false;
-                if (double.TryParse(pole.Text, out double wynik))
-                {
-                    if (wynik < 0) poprawneDane = false;
-                }
-                else
+                //jeżeli pole jest puste to też uznajemy że dane są niepoprawne
+                if (pole.Text == "")
                 {
                     poprawneDane = false;
-                    pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
-                    PrzyciskDodaj.IsEnabled = poprawneDane;
                 }
-
-                if (TextBoxNazwaProduktu.Background == Brushes.White &&
-                    TextBoxCenaProduktu.Background == Brushes.White &&
-                    TextBoxIloscProduktu.Background == Brushes.White)
+                if (double.TryParse(pole.Text, out double wynik))
                 {
-                    PrzyciskDodaj.IsEnabled = true;
+                    if (wynik < 0)
+                    {
+                        poprawneDane = false; //jeżeli pole zawiera liczbę ujemną to uznajemy że dane są niepoprawne
+                    }
                 }
                 else
                 {
-                    PrzyciskDodaj.IsEnabled = false;
+                    poprawneDane = false; //jeżeli pole nie zawiera poprawnej liczby to też uznajemy że dane są niepoprawne
                 }
-            }
-        }
+                //zmień kolor pola w zależności od poprawności danych
+                pole.Background = poprawneDane ? Brushes.White : Brushes.MistyRose;
 
+            }
+            if (TextBoxNazwaProduktu.Background == Brushes.White &&
+               TextBoxCenaProduktu.Background == Brushes.White &&
+               TextBoxIloscProduktu.Background == Brushes.White)
+            {
+                PrzyciskDodaj.IsEnabled = true; //jeżeli wszystkie pola są poprawne to włącz przycisk "Dodaj produkt"
+            }
+            else
+            {
+                PrzyciskDodaj.IsEnabled = false; //jeżeli którekolwiek pole jest niepoprawne to wyłącz przycisk "Dodaj produkt"
+            }
+            GenerujPodglad(); //generujemy podgląd produktu na bieżąco przy każdej zmianie w polach tekstowych
+        }
         public void GenerujPodglad()
         {
             string podgladProduktu = string.Empty;
-            podgladProduktu += $"Nazwa: {TextBoxNazwaProduktu.Text}, /n";
-            podgladProduktu += $"Cena: {TextBoxCenaProduktu.Text}, /n";
-            podgladProduktu += $"Ilość: {TextBoxIloscProduktu.Text} /n";
-            podgladProduktu += $"Kategoria: {(ComboBoxKategoriaProduktu.SelectedItem as ComboBoxItem)?.Content.ToString() ?? "Brak kategorii"}, /n";
-            podgladProduktu += $"Dostępność: {(CheckBoxDostepnoscProduktu.IsChecked == true ? "Dostępny" : "Niedostępny")}, /n";
+            podgladProduktu += $"Nazwa: {TextBoxNazwaProduktu.Text},\n";
+            podgladProduktu += $"Cena: {TextBoxCenaProduktu.Text},\n";
+            podgladProduktu += $"Ilość: {TextBoxIloscProduktu.Text},\n";
+            podgladProduktu += $"Kategoria: {(ComboBoxKategoriaProduktu.SelectedItem as ComboBoxItem)?.Content},\n";
+            podgladProduktu += $"Dostępność: {(CheckBoxDostepnoscProduktu.IsChecked == true ? "Dostępny" : "Niedostępny")}";
             EtykietaPodglad.Text = podgladProduktu;
-            // cos tu niue dziala pzdr
-        }
-
-        private void CheckBoxDostepnoscProduktu_Checked(object sender, RoutedEventArgs e)
-        {
-
         }
     }
 }
