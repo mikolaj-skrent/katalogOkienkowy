@@ -184,5 +184,48 @@ namespace katalogOkienkowy
             podgladProduktu += $"Dostępność: {(CheckBoxDostepnoscProduktu.IsChecked == true ? "Dostępny" : "Niedostępny")}";
             EtykietaPodglad.Text = podgladProduktu;
         }
+
+
+
+
+
+        private void DodajProdukt(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TextBoxNazwaProduktu.Text))
+            {
+                MessageBox.Show("Nazwa produktu nie może być pusta.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return; //jeżeli nazwa jest pusta to ten return wyjdzie z metody i nic dalej się nie wykona!
+            }
+            //jeśli jest ok to zapisujemy nazwę do zmiennej
+            string nazwa = TextBoxNazwaProduktu.Text;
+            //sprawdzamy cene - czy da się sparsować na double i czy jest nieujemna
+            if (double.TryParse(TextBoxCenaProduktu.Text, out double cena) == false || cena < 0)
+            {
+                MessageBox.Show("Cena produktu musi być liczbą nieujemną.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            //analogicznie sprawdzamy ilość - czy da się sparsować na int i czy jest nieujemna
+            if (int.TryParse(TextBoxIloscProduktu.Text, out int ilosc) == false || ilosc < 0)
+            {
+                MessageBox.Show("Ilość produktu musi być liczbą całkowitą nieujemną.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            //czytamy kategorie - jako content z comboboxitem na podstawie wybranego elementu comboboxa
+            if (ComboBoxKategoriaProduktu.SelectedItem is not ComboBoxItem wybranaPozycja)
+            {
+                MessageBox.Show("Nie wybrano kategorii produktu.", "Błąd", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+            //odczytujemy kategorię z wybranego elementu comboboxa
+            string kategoria = wybranaPozycja.Content.ToString() ?? "Brak kategorii";
+            //czytamy dostępność produktu z checkboxa
+            bool dostepny = CheckBoxDostepnoscProduktu.IsChecked == true;
+            //teraz w koncu mozemy sobie stworzyć nowy obiekt Produkt i dodać go do listy produktów
+            Produkt nowyProdukt = new Produkt(nazwa, cena, kategoria, ilosc);
+            nowyProdukt.Dostepny = dostepny; //brakująca dostępność ustawiana po utworzeniu obiektu
+            //dodajemy nowy produkt do listy produktów
+            produkty.Add(nowyProdukt);
+        }
     }
 }
+    
