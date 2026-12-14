@@ -48,6 +48,13 @@ namespace katalogOkienkowy
             EtykietaWartoscMagazynu.Text = $"{Produkt.ObliczWartoscMagazynu(produkty):f2} zł";
             PrzyciskUsun.IsEnabled = produkty.Count > 0; // Włącza lub wyłącza przycisk "Usuń produkt" w zależności od liczby produktów
         }
+
+        // kliknięcie "Odśwież" - ponownie liczymy liczbę produktów i wartość magazynu
+        private void OdswiezStatystyki(object sender, RoutedEventArgs e)
+        {
+            AktualizujStatystyki();
+        }
+
         private void ZamknijOkno(object sender, RoutedEventArgs e)
         {
             Close();
@@ -225,6 +232,27 @@ namespace katalogOkienkowy
             nowyProdukt.Dostepny = dostepny; //brakująca dostępność ustawiana po utworzeniu obiektu
             //dodajemy nowy produkt do listy produktów
             produkty.Add(nowyProdukt);
+            // wyświetlamy komunikat o dodaniu produktu w etykiecie komunikatu
+            EtykietaKomunikat.Text = $"Dodano produkt: {nazwa}";
+            AktualizujStatystyki();
+            WyczyscFormularz();
+        }
+
+        // kliknięcie "Wyczyść" - formularz wraca do stanu początkowego, komunikat znika
+        private void WyczyscKlik(object sender, RoutedEventArgs e)
+        {
+            WyczyscFormularz();
+            EtykietaKomunikat.Text = "";
+        }
+        private void WyczyscFormularz()
+        {
+            TextBoxNazwaProduktu.Text = string.Empty;
+            TextBoxCenaProduktu.Text = string.Empty;
+            TextBoxIloscProduktu.Text = string.Empty;
+            ComboBoxKategoriaProduktu.SelectedIndex = -1;
+            CheckBoxDostepnoscProduktu.IsChecked = false;
+            EtykietaPodglad.Text = string.Empty;
+            TextBoxNazwaProduktu.Focus(); //ustawiamy fokus na polu nazwy produktu po wyczyszczeniu formularza
         }
     }
 }
